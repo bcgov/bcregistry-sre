@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+### ============================================================
+###  SETUP VARIABLES
+### ============================================================
+
+ENV="dev"
+LABEL="Dev"
+
+VPC_NETWORK="bcr-vpc-${ENV}"
+VPC_HOST_PROJECT="c4hnrd"
+VPC_HOST_PROJECT_ID="${VPC_HOST_PROJECT}-${ENV}"
+
+VPC_SUBNET="bcr-common-${ENV}-montreal"
+REGION="northamerica-northeast1"
+ZONE="northamerica-northeast1-a"
+
+APP="sql-bastion"
+TAGS="${APP}"
+
+MACHINE_TYPE="e2-small"
+BOOT_DISK_SIZE="20GiB"
+
+INSTANCE_TEMPLATE="${APP}-vm-tmpl-${ENV}"
+
+CLOUD_SQL_PROXY_VERSION="v2.28.0"
+
+DEVICE_NAME="${APP}-disk-${ENV}"
+
+### ============================================================
+###  STARTUP SCRIPT
+### ============================================================
+
+STARTUP_SCRIPT=$(cat <<EOF
+#!/bin/bash
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y ca-certificates curl gnupg
+
+# Configure Google Cloud CLI repository
+install -d -m 0755 /usr/share/keyrings
+
+curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \\
+  | gpg --dearmor --yes -o /usr/share/keyrings/cloud.google.gpg
+
+chmod 644 /usr/share/keyrings/cloud.google.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \\
+  > /etc/apt/sources.list.d/google-cloud-sdk.list
+
+apt-get update
+apt-get install -y google-cloud-cli
+
+# Install Cloud SQL Auth Proxy
+if [[ ! -x /usr/local/bin/cloud-sql-proxy ]] || \\
+   ! /usr/local/bin/cloud-sql-proxy --version 2>/dev/null | grep -q "${CLOUD_SQL_PROXY_VERSION}"; then
+
+  curl -fsSL -o /usr/local/bin/cloud-sql-proxy \\
+    https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/${CLOUD_SQL_PROXY_VERSION}/cloud-sql-proxy.linux.amd64
+
+  chmod 755 /usr/local/bin/cloud-sql-proxy
+fi
+
+# Install per-user Cloud SQL Proxy launcher
+cat > /usr/local/bin/start-cloud-sql-proxy <<'PROXY_WRAPPER'
+#!/usr/bin/env bash
+set -euo pipefail
+
+USER_ID="\$(id -u)"
+RUNTIME_DIR="/run/user/\${USER_ID}"
+
+if [[ ! -d "\$RUNTIME_DIR" ]] || \\
+   [[ "\$(stat -c %u "\$RUNTIME_DIR")" != "\$USER_ID" ]]; then
+  echo "ERROR: User runtime directory is unavailable." >&2
+  echo "Check that the SSH session has a systemd user runtime directory." >&2
+  exit 1
+fi
+
+SOCKET_DIR="\${RUNTIME_DIR}/csql"
+mkdir -p "\$SOCKET_DIR"
+chmod 700 "\$SOCKET_DIR"
+
+echo "Using private socket directory: \$SOCKET_DIR"
+
+exec /usr/local/bin/cloud-sql-proxy \\
+  --unix-socket="\$SOCKET_DIR" \\
+  "\$@"
+PROXY_WRAPPER
+
+chmod 755 /usr/local/bin/start-cloud-sql-proxy
+
+echo "Bastion setup complete."
+echo "Each developer must authenticate with their own ADC credentials."
+EOF
+)
+
+### ============================================================
+###  INSTANCE TEMPLATE
+### ============================================================
+
+# Helper: delete an existing instance template before recreation
+cleanup_instance_template() {
+  local TMPL_NAME="$1"
+  local PROJ="$2"
+
+  if gcloud compute instance-templates describe "$TMPL_NAME" \
+       --project="$PROJ" &>/dev/null; then
+    echo "  ⚠ Instance template '$TMPL_NAME' already exists — deleting..."
+    gcloud compute instance-templates delete "$TMPL_NAME" \
+      --project="$PROJ" --quiet
+  fi
+}
+
+echo "➤ Creating bastion instance template..."
+
+cleanup_instance_template "$INSTANCE_TEMPLATE" "$VPC_HOST_PROJECT_ID"
+
+# Boot image: Debian with Google Cloud CLI and Cloud SQL Auth Proxy installed.
+# Developers use their own ADC credentials to authenticate and run proxy processes.
+gcloud compute instance-templates create "$INSTANCE_TEMPLATE" \
+  --project="$VPC_HOST_PROJECT_ID" \
+  --machine-type="$MACHINE_TYPE" \
+  --network-interface=network=projects/$VPC_HOST_PROJECT_ID/global/networks/$VPC_NETWORK,subnet=projects/$VPC_HOST_PROJECT_ID/regions/$REGION/subnetworks/$VPC_SUBNET,stack-type=IPV4_ONLY,no-address \
+  --metadata=google-logging-enabled=true,env=$ENV,label=$LABEL,zone=$ZONE,block-project-ssh-keys=TRUE,enable-oslogin=TRUE \
+  --metadata-from-file=startup-script=<(echo "$STARTUP_SCRIPT") \
+  --maintenance-policy=MIGRATE \
+  --provisioning-model=STANDARD \
+  --no-service-account \
+  --no-scopes \
+  --tags="$TAGS" \
+  --create-disk=auto-delete=yes,boot=yes,device-name="$DEVICE_NAME",image-family=debian-12,image-project=debian-cloud,mode=rw,size="$BOOT_DISK_SIZE",type=pd-balanced \
+  --shielded-secure-boot \
+  --shielded-vtpm \
+  --shielded-integrity-monitoring
+
+### ============================================================
+###  CREATE VM
+### ============================================================
+
+NEW_VM="${APP}-$(date -u +"%Y-%m-%d--%H%M%S")"
+
+echo "➤ Creating bastion VM: $NEW_VM from template $INSTANCE_TEMPLATE"
+gcloud compute instances create "$NEW_VM" \
+  --source-instance-template "$INSTANCE_TEMPLATE" \
+  --zone "$ZONE" \
+  --project "$VPC_HOST_PROJECT_ID"
+
+echo "✔ SQL bastion VM created successfully!"
+echo "  VM name: $NEW_VM"
+echo "  Startup installation runs asynchronously."
+echo "  Verify installation before allowing developers to connect."
+echo ""
+
+cat <<EOF
+
+## Generic Cloud SQL Bastion Deployment
+
+VM '$NEW_VM' is now running with:
+  - Google Cloud CLI
+  - Cloud SQL Auth Proxy v${CLOUD_SQL_PROXY_VERSION}
+  - OS Login enabled
+  - No default proxy service or attached service account
+
+### Security Notes
+
+- Each developer authenticates with their own ADC credentials on the bastion.
+- Proxy processes run under individual user accounts, not a shared VM service account.
+- Unix socket directories are private to each user (\`chmod 700\`).
+- Multiple developers can use the same bastion with separate socket directories.
+
+EOF
