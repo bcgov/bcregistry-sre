@@ -23,15 +23,7 @@ export IAM_EMAIL="andriy.bolyachevets@gov.bc.ca"
 export LOCAL_PORT="5433"
 ```
 
-### Quick Reference
-
-Print copy-paste commands for all 3 terminals:
-
-```bash
-./setup-session.sh
-```
-
 ### Standard Workflow (2+ terminals)
 
-These 3 steps must run simultaneously. You can copy-paste each command from the output of `./setup-session.sh`.
-You will need at leats 2 terminals running (first to run start proxy on the bastion, second to create ssh tunnel, and optional third to run smth like psql)
+You can copy-paste each command from the output of `./setup-session.sh`.
+You will need at least 2 terminals running (first to run start proxy on the bastion, second to create ssh tunnel, and optional third to run smth like psql)

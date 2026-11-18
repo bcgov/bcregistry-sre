@@ -5,8 +5,8 @@ set -euo pipefail
 ###  SETUP VARIABLES
 ### ============================================================
 
-ENV="dev"
-LABEL="Dev"
+ENV="test"
+LABEL="Test"
 
 VPC_NETWORK="bcr-vpc-${ENV}"
 VPC_HOST_PROJECT="c4hnrd"
@@ -55,6 +55,23 @@ echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.clou
 apt-get update
 apt-get install -y google-cloud-cli
 
+# Configure SSH to detect closed sessions in 30 seconds
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/99-bastion-cleanup.conf <<'SSH_CONFIG'
+ClientAliveInterval 10
+ClientAliveCountMax 3
+SSH_CONFIG
+systemctl reload ssh
+
+# Kill user systemd services immediately when all SSH sessions close
+mkdir -p /etc/systemd/logind.conf.d
+cat > /etc/systemd/logind.conf.d/99-no-linger.conf <<'LOGIND_CONFIG'
+[Login]
+KillUserProcesses=yes
+UserStopDelaySec=1
+LOGIND_CONFIG
+systemctl restart systemd-logind
+
 # Install Cloud SQL Auth Proxy
 if [[ ! -x /usr/local/bin/cloud-sql-proxy ]] || \\
    ! /usr/local/bin/cloud-sql-proxy --version 2>/dev/null | grep -q "${CLOUD_SQL_PROXY_VERSION}"; then
@@ -93,8 +110,27 @@ PROXY_WRAPPER
 
 chmod 755 /usr/local/bin/start-cloud-sql-proxy
 
+# Install systemd user service template for Cloud SQL proxy
+mkdir -p /etc/systemd/user
+
+cat > /etc/systemd/user/cloud-sql-proxy@.service <<'SYSTEMD_TEMPLATE'
+[Unit]
+Description=Cloud SQL Auth Proxy for %i
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/start-cloud-sql-proxy --private-ip --auto-iam-authn %i
+ExecStopPost=/bin/rm -rf /run/user/%U/csql/%i
+Restart=no
+TimeoutStopSec=15
+KillSignal=SIGTERM
+RuntimeMaxSec=28800
+SYSTEMD_TEMPLATE
+
 echo "Bastion setup complete."
 echo "Each developer must authenticate with their own ADC credentials."
+echo "Proxy will be started via: systemctl --user start cloud-sql-proxy@INSTANCE_NAME"
+echo "Proxy automatically stops and cleans up sockets when last SSH session closes."
 EOF
 )
 
