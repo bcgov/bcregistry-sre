@@ -4,7 +4,7 @@ set -euo pipefail
 # Interactive shell alias generator for Cloud SQL bastion workflow
 # Usage: ./setup-session.sh
 
-BASTION_VM="${1:-sql-bastion-2026-11-18--022546}"
+BASTION_VM="${1:-sql-bastion-2026-11-19--234730}"
 CLOUD_SQL_INSTANCE="${2:-a083gt-test:northamerica-northeast1:businesses-db-test}"
 DATABASE="${3:-business}"
 GCP_PROJECT="${GCP_PROJECT:-c4hnrd-test}"

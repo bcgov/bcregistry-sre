@@ -127,10 +127,38 @@ KillSignal=SIGTERM
 RuntimeMaxSec=28800
 SYSTEMD_TEMPLATE
 
+cat > /usr/local/bin/cleanup-cloud-sql-credentials <<'CREDENTIAL_CLEANUP'
+#!/usr/bin/env bash
+set -euo pipefail
+
+USER_ENTRY="\$(getent passwd "\$(id -u)")"
+IFS=: read -r user_name password_field user_id group_id user_info home_dir login_shell <<< "\$USER_ENTRY"
+export HOME="\$home_dir"
+export CLOUDSDK_CONFIG="\$home_dir/.config/gcloud"
+ADC_FILE="\$CLOUDSDK_CONFIG/application_default_credentials.json"
+
+[[ -f "\$ADC_FILE" || -L "\$ADC_FILE" ]] || exit 0
+
+if ! /usr/bin/timeout --kill-after=5s 20s /usr/bin/gcloud auth application-default revoke --quiet </dev/null; then
+  echo "WARNING: ADC revocation failed for \$user_name; removing the local credential file only." >&2
+fi
+/bin/rm -f -- "\$ADC_FILE"
+CREDENTIAL_CLEANUP
+chmod 755 /usr/local/bin/cleanup-cloud-sql-credentials
+
+# Revoke shared ADC only after the entire user manager has stopped.
+mkdir -p /etc/systemd/system/user@.service.d
+cat > /etc/systemd/system/user@.service.d/99-cloud-sql-credentials.conf <<'CREDENTIAL_UNIT'
+[Service]
+ExecStopPost=/usr/local/bin/cleanup-cloud-sql-credentials
+CREDENTIAL_UNIT
+systemctl daemon-reload
+
 echo "Bastion setup complete."
 echo "Each developer must authenticate with their own ADC credentials."
 echo "Proxy will be started via: systemctl --user start cloud-sql-proxy@INSTANCE_NAME"
 echo "Proxy automatically stops and cleans up sockets when last SSH session closes."
+echo "User-manager shutdown attempts ADC revocation and removes the local ADC file."
 EOF
 )
 
@@ -207,5 +235,7 @@ VM '$NEW_VM' is now running with:
 - Proxy processes run under individual user accounts, not a shared VM service account.
 - Unix socket directories are private to each user (\`chmod 700\`).
 - Multiple developers can use the same bastion with separate socket directories.
+- After the last login session ends, user-manager shutdown revokes ADC on a best-effort basis and deletes the local ADC file.
+- Remaining sessions or enabled lingering delay cleanup; crashes can bypass it. Network failures prevent server-side revocation, not local deletion.
 
 EOF
