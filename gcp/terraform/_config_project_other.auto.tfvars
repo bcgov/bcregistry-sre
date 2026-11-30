@@ -576,7 +576,7 @@ other_projects = {
     ]
     instances = [
       {
-        instance = "ppr-sandbox-pgdb"
+        instance = "ppr-sandbox"
         databases = [
           {
             db_name = "ppr"
