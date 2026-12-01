@@ -37,7 +37,9 @@ jobs:
         shell: bash
         working-directory: ${{ env.WORKING_DIR }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Detect dependency management tool
         id: detect
@@ -72,7 +74,9 @@ jobs:
         shell: bash
         working-directory: ${{ env.WORKING_DIR }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Install uv
         if: env.TOOL == 'uv'
@@ -412,7 +416,9 @@ jobs:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Install docker-compose
         run: |
@@ -515,7 +521,9 @@ jobs:
     needs: unit-testing
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Generate Coverage Report
         uses: bcgov/bcregistry-sre/.github/actions/coverage-report@main
@@ -534,7 +542,9 @@ jobs:
         shell: bash
         working-directory: ${{ env.WORKING_DIR }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Collect build information
         id: build_info

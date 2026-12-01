@@ -56,7 +56,9 @@ jobs:
     steps:
       # Checkout code
       - name: Checkout out the code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Setup targets
         uses: bcgov/bcregistry-sre/.github/actions/setup-deployment-target@main
@@ -92,7 +94,9 @@ jobs:
     steps:
       # Checkout code
       - name: Checkout out the code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       # Copy cloud build, Dockerfile, firebase files to the build
       - name: Copy deployment files
