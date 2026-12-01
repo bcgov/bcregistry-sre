@@ -89,7 +89,7 @@ jobs:
     # Add "id-token" with the intended permissions.
     permissions:
       contents: "read"
-      id-token: "write"
+      id-token: "none"
 
     steps:
       # Checkout code
