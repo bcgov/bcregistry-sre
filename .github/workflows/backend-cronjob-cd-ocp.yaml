@@ -96,7 +96,7 @@ jobs:
     # Add "id-token" with the intended permissions.
     permissions:
       contents: "read"
-      id-token: "write"
+      id-token: "none"
 
     steps:
       - uses: actions/checkout@v7
