@@ -58,7 +58,9 @@ jobs:
     steps:
       # Checkout code
       - name: Checkout out the code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Setup targets
         uses: bcgov/bcregistry-sre/.github/actions/setup-deployment-target@main
@@ -98,7 +100,9 @@ jobs:
       id-token: "write"
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       # Install 1password cli tool
       - name: Install 1password cli tool

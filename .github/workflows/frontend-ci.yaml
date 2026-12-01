@@ -376,7 +376,9 @@ jobs:
     if: ${{ always() && (needs.unit-testing-pnpm.outputs.HAS_COVERAGE == 'true' || needs.unit-testing-npm.outputs.HAS_COVERAGE == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: true
 
       - name: Generate Coverage Report
         uses: bcgov/bcregistry-sre/.github/actions/coverage-report@main
