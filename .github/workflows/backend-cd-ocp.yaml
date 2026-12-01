@@ -46,7 +46,7 @@ jobs:
     # Allow add the tag in the repo.
     # Add "id-token" with the intended permissions.
     permissions:
-      contents: "write"
+      contents: "read"
       id-token: "none"
 
     outputs:
@@ -96,7 +96,7 @@ jobs:
     # Allow add the tag in the repo.
     # Add "id-token" with the intended permissions.
     permissions:
-      contents: "write"
+      contents: "read"
       id-token: "write"
 
     steps:
