@@ -38,7 +38,7 @@ env:
 
 permissions:
   contents: read
-  id-token: none   # required for Workload Identity Federation
+  id-token: write  # required for Workload Identity Federation
 
 jobs:
   terraform:

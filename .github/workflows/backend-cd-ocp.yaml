@@ -47,7 +47,7 @@ jobs:
     # Add "id-token" with the intended permissions.
     permissions:
       contents: "read"
-      id-token: "none"
+      id-token: "write"
 
     outputs:
       TARGETS: ${{ steps.setenv.outputs.TARGETS }}
@@ -97,7 +97,7 @@ jobs:
     # Add "id-token" with the intended permissions.
     permissions:
       contents: "read"
-      id-token: "none"
+      id-token: "write"
 
     steps:
       - uses: actions/checkout@v7
