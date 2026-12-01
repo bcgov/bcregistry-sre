@@ -310,6 +310,36 @@ prod_projects = {
     ]
     resource_iam_bindings = [
       {
+        resource      = "docs_business_prod"
+        resource_type = "storage_bucket"
+        roles         = ["roles/storage.objectUser"]
+        members       = ["doug.lovett@gov.bc.ca"]
+      },
+      {
+        resource      = "docs_nr_prod"
+        resource_type = "storage_bucket"
+        roles         = ["roles/storage.objectUser"]
+        members       = ["doug.lovett@gov.bc.ca"]
+      },
+      {
+        resource      = "docs_mhr_prod"
+        resource_type = "storage_bucket"
+        roles         = ["roles/storage.objectUser"]
+        members       = ["doug.lovett@gov.bc.ca"]
+      },
+      {
+        resource      = "docs_ppr_prod"
+        resource_type = "storage_bucket"
+        roles         = ["roles/storage.objectUser"]
+        members       = ["doug.lovett@gov.bc.ca"]
+      },
+      {
+        resource      = "doc-bcmail-sftp-prod"
+        resource_type = "storage_bucket"
+        roles         = ["roles/storage.objectUser"]
+        members       = ["doug.lovett@gov.bc.ca"]
+      },
+      {
         resource      = "projects/c4hnrd-prod/topics/SCC-alert-prod"
         resource_type = "pubsub_topic"
         roles         = ["roles/pubsub.admin"]
