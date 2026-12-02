@@ -932,6 +932,7 @@ prod_projects = {
           "doug.lovett@gov.bc.ca",
           "eve.deng@gov.bc.ca",
           "gunasegaran.nagarajan@gov.bc.ca",
+          "hansen.philip@gov.bc.ca",
           "ketaki.deodhar@gov.bc.ca",
           "kial.jinnah@gov.bc.ca",
           "leo.1.dube@gov.bc.ca",
@@ -1014,6 +1015,7 @@ prod_projects = {
         role = "roles/securitycenter.assetsViewer"
         members = [
           "eve.deng@gov.bc.ca",
+          "hansen.philip@gov.bc.ca",
           "ketaki.deodhar@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "steven.chen@gov.bc.ca",
@@ -1023,6 +1025,7 @@ prod_projects = {
         role = "roles/securitycenter.findingsViewer"
         members = [
           "eve.deng@gov.bc.ca",
+          "hansen.philip@gov.bc.ca",
           "ketaki.deodhar@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "steven.chen@gov.bc.ca",
@@ -1104,6 +1107,7 @@ prod_projects = {
                 "eve.deng@gov.bc.ca",
                 "david.mckinnon@gov.bc.ca",
                 "mihai.dinu@gov.bc.ca",
+                "hansen.philip@gov.bc.ca",
               "paul.adeyinka@gov.bc.ca"]
               readwrite = ["sa-api", "omid.x.zamani@gov.bc.ca", "steven.chen@gov.bc.ca", "meng.dong@gov.bc.ca", "doug.lovett@gov.bc.ca", "ketaki.deodhar@gov.bc.ca", "rajandeep.kaur@gov.bc.ca", "sa-job@c4hnrd-prod.iam.gserviceaccount.com"]
               admin     = ["sa-job", "sa-db-migrate"]
