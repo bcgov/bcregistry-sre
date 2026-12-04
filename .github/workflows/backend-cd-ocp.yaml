@@ -190,6 +190,9 @@ jobs:
             test)
               oc -n "${TOOLS_NAMESPACE}" tag ${APP_NAME}:dev ${APP_NAME}:${TAG_NAME}
               ;;
+            sandbox)
+              oc -n "${TOOLS_NAMESPACE}" tag ${APP_NAME}:test ${APP_NAME}:${TAG_NAME}
+              ;;   
             prod)
               oc -n "${TOOLS_NAMESPACE}" tag ${APP_NAME}:${TAG_NAME} ${APP_NAME}:${TAG_NAME}-$(shell date +%F)
               oc -n "${TOOLS_NAMESPACE}" tag ${APP_NAME}:test ${APP_NAME}:${TAG_NAME}
