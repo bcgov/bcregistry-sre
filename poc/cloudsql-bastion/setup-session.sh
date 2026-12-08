@@ -43,15 +43,24 @@ echo "# Then start the Cloud SQL proxy service and keep Terminal 1 open:"
 printf '\033[32m'
 cat <<EOF
 (
-	systemctl --user start cloud-sql-proxy@$CLOUD_SQL_INSTANCE || exit 1
-	sleeper_pid=
-	trap 'if [ -n "\$sleeper_pid" ]; then kill "\$sleeper_pid" 2>/dev/null || true; wait "\$sleeper_pid" 2>/dev/null || true; fi; systemctl --user stop cloud-sql-proxy@$CLOUD_SQL_INSTANCE' EXIT
-	trap 'exit 130' INT
-	trap 'exit 129' HUP
-	echo 'Proxy active. Press Ctrl+C to stop the proxy.'
-	sleep infinity &
-	sleeper_pid=\$!
-	wait "\$sleeper_pid"
+  if ! systemctl --user start cloud-sql-proxy@$CLOUD_SQL_INSTANCE; then
+    systemctl --user status cloud-sql-proxy@$CLOUD_SQL_INSTANCE --no-pager -l || true
+    exit 1
+  fi
+  sleeper_pid=
+  trap 'if [ -n "\$sleeper_pid" ]; then kill "\$sleeper_pid" 2>/dev/null || true; wait "\$sleeper_pid" 2>/dev/null || true; fi; systemctl --user stop cloud-sql-proxy@$CLOUD_SQL_INSTANCE' EXIT
+  trap 'exit 130' INT
+  trap 'exit 129' HUP
+  echo 'Proxy active. Press Ctrl+C to stop the proxy.'
+  while systemctl --user is-active --quiet cloud-sql-proxy@$CLOUD_SQL_INSTANCE; do
+    sleep 2 &
+    sleeper_pid=\$!
+    wait "\$sleeper_pid"
+    sleeper_pid=
+  done
+  echo 'Proxy stopped or its status could not be checked.' >&2
+  systemctl --user status cloud-sql-proxy@$CLOUD_SQL_INSTANCE --no-pager -l || true
+  exit 1
 )
 EOF
 printf '\033[0m'

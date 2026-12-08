@@ -132,10 +132,12 @@ cat > /etc/systemd/user/cloud-sql-proxy@.service <<'SYSTEMD_TEMPLATE'
 Description=Cloud SQL Auth Proxy for %i
 
 [Service]
-Type=simple
+Type=notify
+NotifyAccess=main
 ExecStart=/usr/local/bin/start-cloud-sql-proxy --private-ip --auto-iam-authn %i
 ExecStopPost=/bin/rm -rf /run/user/%U/csql/%i
 Restart=no
+TimeoutStartSec=60
 TimeoutStopSec=15
 KillSignal=SIGTERM
 RuntimeMaxSec=28800
