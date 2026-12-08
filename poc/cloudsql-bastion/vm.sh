@@ -73,13 +73,27 @@ LOGIND_CONFIG
 systemctl restart systemd-logind
 
 # Install Cloud SQL Auth Proxy
+proxy_version_matches() {
+  local version_output
+  version_output="\$("\$1" --version 2>/dev/null)" || return 1
+  [[ "\$version_output" == "cloud-sql-proxy version ${CLOUD_SQL_PROXY_VERSION#v}" || \\
+     "\$version_output" == "cloud-sql-proxy version ${CLOUD_SQL_PROXY_VERSION#v}+"* ]]
+}
+
 if [[ ! -x /usr/local/bin/cloud-sql-proxy ]] || \\
-   ! /usr/local/bin/cloud-sql-proxy --version 2>/dev/null | grep -q "${CLOUD_SQL_PROXY_VERSION}"; then
-
-  curl -fsSL -o /usr/local/bin/cloud-sql-proxy \\
-    https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/${CLOUD_SQL_PROXY_VERSION}/cloud-sql-proxy.linux.amd64
-
-  chmod 755 /usr/local/bin/cloud-sql-proxy
+   ! proxy_version_matches /usr/local/bin/cloud-sql-proxy; then
+  (
+    proxy_tmp="\$(mktemp /usr/local/bin/.cloud-sql-proxy.XXXXXX)"
+    trap 'rm -f -- "\$proxy_tmp"' EXIT
+    curl -fsSL -o "\$proxy_tmp" \\
+      https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/${CLOUD_SQL_PROXY_VERSION}/cloud-sql-proxy.linux.amd64
+    chmod 755 "\$proxy_tmp"
+    if ! proxy_version_matches "\$proxy_tmp"; then
+      echo "ERROR: Downloaded Cloud SQL Proxy has an unexpected version." >&2
+      exit 1
+    fi
+    mv -f -- "\$proxy_tmp" /usr/local/bin/cloud-sql-proxy
+  )
 fi
 
 # Install per-user Cloud SQL Proxy launcher
