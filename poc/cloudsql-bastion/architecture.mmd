@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph Laptop["Developer Laptop"]
+        CLI["gcloud + SSH"]
+        DBClient["Database Client"]
+        Forward["Local SSH Forward<br/>127.0.0.1:local port"]
+        DBClient --> Forward
+    end
+
+    IAP["Google Cloud IAP<br/>TCP Forwarding"]
+
+    subgraph Common["Common Project<br/>dev / test / prod / sandbox"]
+        subgraph VPC["Shared VPC"]
+            subgraph Bastion["Bastion VM<br/>No External IP"]
+                SSH["SSH / OS Login"]
+                Proxy["Per-User Cloud SQL<br/>Auth Proxy"]
+                ADC["Per-User ADC"]
+                SSH -->|"Unix socket"| Proxy
+                ADC -.->|"IAM authentication"| Proxy
+            end
+        end
+    end
+
+    subgraph Service["Service Project"]
+        CloudRun["Cloud Run"]
+        CloudSQL["Cloud SQL<br/>Private IP"]
+    end
+
+    CLI -->|"SSH over IAP"| IAP
+    Forward -->|"Forwarded over SSH"| IAP
+    IAP -->|"SSH to internal IP"| SSH
+    CloudRun -.->|"VPC egress"| VPC
+    Proxy -->|"Private connection"| CloudSQL
