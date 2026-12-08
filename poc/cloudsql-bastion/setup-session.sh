@@ -95,7 +95,11 @@ echo ""
 echo "Example: psql (command line)"
 echo -e "\033[32mLOCAL_PORT=$LOCAL_PORT\033[0m"
 echo -e "\033[32mDATABASE=$DATABASE\033[0m"
-echo -e "\033[32mIAM_EMAIL=\$(gcloud config get-value account)\033[0m"
+if [[ -n "${IAM_EMAIL:-}" ]]; then
+	printf '\033[32mIAM_EMAIL=%q\033[0m\n' "$IAM_EMAIL"
+else
+	echo -e "\033[32mIAM_EMAIL=\"\${IAM_EMAIL:-\$(gcloud config get-value account)}\"\033[0m"
+fi
 echo -e "\033[32mPGPASSWORD=\"\$(gcloud auth print-access-token)\" psql \\\\\033[0m"
 echo -e "\033[32m  -h 127.0.0.1 \\\\\033[0m"
 echo -e "\033[32m  -p \"\$LOCAL_PORT\" \\\\\033[0m"
