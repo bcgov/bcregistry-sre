@@ -379,7 +379,7 @@ prod_projects = {
             owner   = "user4ca"
             database_role_assignment = {
               readonly  = ["dietrich.wolpert@gov.bc.ca", "leo.1.dube@gov.bc.ca", "megan.a.wong@gov.bc.ca", "mark.ruffolo@gov.bc.ca", "ketaki.deodhar@gov.bc.ca", "thayne.werdal@gov.bc.ca", "rajandeep.kaur@gov.bc.ca"]
-              readwrite = ["sa-api", "sa-job"]
+              readwrite = ["sa-api", "sa-job", "omid.x.zamani@gov.bc.ca", "paul.adeyinka@gov.bc.ca", "steven.chen@gov.bc.ca", "meng.dong@gov.bc.ca"]
               admin     = ["sa-db-migrate"]
             }
           }
