@@ -4,12 +4,12 @@ set -euo pipefail
 # Interactive shell alias generator for Cloud SQL bastion workflow
 # Usage: ./setup-session.sh
 
-BASTION_VM="${1:-sql-bastion-2026-11-19--234730}"
-CLOUD_SQL_INSTANCE="${2:-a083gt-test:northamerica-northeast1:businesses-db-test}"
-DATABASE="${3:-business}"
+BASTION_VM="${1:-${BASTION_VM:-sql-bastion-2026-11-19--234730}}"
+CLOUD_SQL_INSTANCE="${2:-${CLOUD_SQL_INSTANCE:-a083gt-test:northamerica-northeast1:businesses-db-test}}"
+DATABASE="${3:-${DATABASE:-business}}"
 GCP_PROJECT="${GCP_PROJECT:-c4hnrd-test}"
 GCP_ZONE="${GCP_ZONE:-northamerica-northeast1-a}"
-LOCAL_PORT="${4:-5435}"
+LOCAL_PORT="${4:-${LOCAL_PORT:-5435}}"
 
 cat << 'EOF'
 
@@ -40,13 +40,24 @@ echo "  ↳ Once finished, you'll see a verification code in your browser"
 echo "  ↳ Paste that code back into the terminal prompt"
 echo ""
 echo "# Then start the Cloud SQL proxy service and keep Terminal 1 open:"
-echo -e "\033[32m systemctl --user start cloud-sql-proxy@$CLOUD_SQL_INSTANCE && \\"
-echo -e "\033[32m  trap 'systemctl --user stop cloud-sql-proxy@$CLOUD_SQL_INSTANCE' EXIT && \\"
-echo -e "\033[32m  echo 'Proxy active. Press Ctrl+C or close this terminal to stop and clean up.' && \\"
-echo -e "\033[32m  sleep infinity\033[0m"
+printf '\033[32m'
+cat <<EOF
+(
+	systemctl --user start cloud-sql-proxy@$CLOUD_SQL_INSTANCE || exit 1
+	sleeper_pid=
+	trap 'if [ -n "\$sleeper_pid" ]; then kill "\$sleeper_pid" 2>/dev/null || true; wait "\$sleeper_pid" 2>/dev/null || true; fi; systemctl --user stop cloud-sql-proxy@$CLOUD_SQL_INSTANCE' EXIT
+	trap 'exit 130' INT
+	trap 'exit 129' HUP
+	echo 'Proxy active. Press Ctrl+C to stop the proxy.'
+	sleep infinity &
+	sleeper_pid=\$!
+	wait "\$sleeper_pid"
+)
+EOF
+printf '\033[0m'
 echo "  ↳ Proxy runs in background, automatically managed by systemd"
-echo "  ↳ When you close Terminal 1, trap stops the proxy and cleans up sockets"
-echo "  ↳ This ensures cleanup even if other SSH sessions are still open"
+echo "  ↳ Ctrl+C stops the proxy; its service cleans up the socket"
+echo "  ↳ Disconnect cleanup is best effort and depends on SSH detecting the disconnect"
 echo ""
 
 echo ""
