@@ -1,9 +1,16 @@
 locals {
-  merged_custom_roles = merge(
-    var.global_custom_roles,
-    var.env.environment_custom_roles,
-    var.custom_roles
-  )
+  merged_custom_roles = {
+    for role_id, role in merge(
+      var.global_custom_roles,
+      var.env.environment_custom_roles,
+      var.custom_roles
+      ) : role_id => merge(role, {
+        permissions = distinct(concat(
+          role.permissions,
+          var.developer_bastion != null && role_id == "roledeveloper" ? ["compute.projects.get"] : []
+        ))
+    })
+  }
 
   managed_sa_resource_bindings = flatten([
     for sa_name, sa_attrs in var.service_accounts : [
@@ -35,7 +42,32 @@ locals {
     ]
   ])
 
-  resource_iam_bindings = concat(local.managed_sa_resource_bindings, local.generic_resource_bindings)
+  developer_members = distinct([
+    for binding in local.merged_iam_bindings : binding.member
+    if binding.role == "projects/${var.project_id}/roles/roledeveloper"
+  ])
+
+  developer_bastion_bindings = var.developer_bastion == null ? [] : flatten([
+    for member in local.developer_members : [
+      for grant in [
+        { resource_type = "compute_instance", role = "roles/compute.osLogin" },
+        { resource_type = "iap_tunnel_instance", role = "roles/iap.tunnelResourceAccessor" }
+        ] : {
+        sa_name       = null
+        member        = member
+        role          = grant.role
+        resource      = "${var.developer_bastion.zone}/${var.developer_bastion.instance}"
+        resource_type = grant.resource_type
+        is_managed_sa = false
+      }
+    ]
+  ])
+
+  resource_iam_bindings = distinct(concat(
+    local.managed_sa_resource_bindings,
+    local.generic_resource_bindings,
+    local.developer_bastion_bindings
+  ))
 }
 
 resource "google_service_account" "sa" {
@@ -226,14 +258,14 @@ resource "google_iap_tunnel_instance_iam_member" "resource_iam_members" {
 }
 
 locals {
-  merged_iam_bindings = flatten([
+  merged_iam_bindings = distinct(flatten([
     for binding in concat(var.global_iam_bindings, var.env.iam_bindings, var.iam_bindings) : [
       for member in binding.members : {
         role   = (startswith(binding.role, "roles/") || startswith(binding.role, "projects/")) ? binding.role : "projects/${var.project_id}/roles/${binding.role}"
         member = can(regex(":", member)) ? member : "user:${member}"
       }
     ]
-  ])
+  ]))
 }
 
 resource "google_project_iam_member" "user_iam_members" {

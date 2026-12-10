@@ -17,6 +17,10 @@ variable "dev_projects" {
   type = map(object({
     project_id = string
     env        = string
+    developer_bastion = optional(object({
+      zone     = string
+      instance = string
+    }), null)
     instances = optional(list(object({
       instance = string
       databases = list(object({
@@ -77,6 +81,10 @@ variable "test_projects" {
   type = map(object({
     project_id = string
     env        = string
+    developer_bastion = optional(object({
+      zone     = string
+      instance = string
+    }), null)
     instances = optional(list(object({
       instance = string
       databases = list(object({
@@ -137,6 +145,10 @@ variable "prod_projects" {
   type = map(object({
     project_id = string
     env        = string
+    developer_bastion = optional(object({
+      zone     = string
+      instance = string
+    }), null)
     instances = optional(list(object({
       instance = string
       databases = list(object({
@@ -197,6 +209,10 @@ variable "other_projects" {
   type = map(object({
     project_id = string
     env        = string
+    developer_bastion = optional(object({
+      zone     = string
+      instance = string
+    }), null)
     instances = optional(list(object({
       instance = string
       databases = list(object({

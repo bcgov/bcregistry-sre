@@ -77,3 +77,12 @@ variable "resource_iam_bindings" {
   }))
   default = []
 }
+
+variable "developer_bastion" {
+  description = "Optional bastion VM receiving OS Login and IAP grants for this project's roledeveloper members."
+  type = object({
+    zone     = string
+    instance = string
+  })
+  default = null
+}

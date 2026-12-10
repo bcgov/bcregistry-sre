@@ -58,6 +58,7 @@ module "iam" {
   global_iam_bindings   = terraform.workspace == "mpf" ? [] : var.global_iam_bindings
   iam_bindings          = try(each.value.iam_bindings, [])
   resource_iam_bindings = try(each.value.resource_iam_bindings, [])
+  developer_bastion     = try(each.value.developer_bastion, null)
 }
 
 module "pam" {
