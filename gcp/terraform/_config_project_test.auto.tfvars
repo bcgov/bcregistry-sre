@@ -49,7 +49,18 @@ test_projects = {
   "common-test" = {
     project_id = "c4hnrd-test"
     env        = "test"
+    custom_roles = {
+      bastionProjectLookup = {
+        title       = "Bastion project lookup"
+        description = "Read Compute Engine project metadata for instance-scoped OS Login."
+        permissions = ["compute.projects.get"]
+      }
+    }
     iam_bindings = [
+      {
+        role    = "projects/c4hnrd-test/roles/bastionProjectLookup"
+        members = ["ketaki.deodhar@gov.bc.ca"]
+      },
       {
         role = "projects/c4hnrd-test/roles/roledeveloper"
         members = [
@@ -147,6 +158,18 @@ test_projects = {
         resource_type = "compute_instance"
         roles         = ["roles/compute.osLogin"]
         members       = ["serviceAccount:sa-solr-importer@yfjq17-test.iam.gserviceaccount.com"]
+      },
+      {
+        resource      = "northamerica-northeast1-a/sql-bastion-2026-11-19--234730"
+        resource_type = "compute_instance"
+        roles         = ["roles/compute.osLogin"]
+        members       = ["ketaki.deodhar@gov.bc.ca"]
+      },
+      {
+        resource      = "northamerica-northeast1-a/sql-bastion-2026-11-19--234730"
+        resource_type = "iap_tunnel_instance"
+        roles         = ["roles/iap.tunnelResourceAccessor"]
+        members       = ["ketaki.deodhar@gov.bc.ca"]
       },
       {
         resource      = "northamerica-northeast1-a/sql-proxy-vm-test"

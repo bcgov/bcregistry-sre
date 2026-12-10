@@ -2,6 +2,14 @@
 
 Generic, multi-user Cloud SQL bastion proxy on GCP with IAM authentication.
 
+## Required access
+
+The SSH workflow requires `roles/compute.osLogin` on the bastion VM,
+`roles/iap.tunnelResourceAccessor` on its IAP tunnel, and project-level
+`compute.projects.get` for `gcloud compute ssh`. Sudo access is not required.
+The proxy uses the user's ADC credentials and requires Cloud SQL connect and
+IAM login permissions in the database project, plus existing database grants.
+
 ## Developer Workflow
 
 ## Configuration
