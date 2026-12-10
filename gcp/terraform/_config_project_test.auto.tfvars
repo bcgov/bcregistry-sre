@@ -49,6 +49,10 @@ test_projects = {
   "common-test" = {
     project_id = "c4hnrd-test"
     env        = "test"
+    developer_bastion = {
+      zone     = "northamerica-northeast1-a"
+      instance = "sql-bastion-2026-11-19--234730"
+    }
     iam_bindings = [
       {
         role = "projects/c4hnrd-test/roles/roledeveloper"
@@ -141,12 +145,6 @@ test_projects = {
           # WIF OpenShift Namespace: cbaab0-test
           "principal://iam.googleapis.com/projects/331250273634/locations/global/workloadIdentityPools/central-keycloak-pool/subject/67adac47-6e8c-41f8-85e5-516af6d08095"
         ]
-      },
-      {
-        resource      = "northamerica-northeast1-a/sql-bastion-2026-11-19--234730"
-        resource_type = "compute_instance"
-        roles         = ["roles/compute.osLogin"]
-        members       = ["serviceAccount:sa-solr-importer@yfjq17-test.iam.gserviceaccount.com"]
       },
       {
         resource      = "northamerica-northeast1-a/sql-proxy-vm-test"

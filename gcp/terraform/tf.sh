@@ -64,7 +64,7 @@ run_for_workspace() {
     local extra_args="$@"
     
     echo -e "\n${BLUE}=== Workspace: $ws ===${NC}"
-    terraform workspace select "$ws" >/dev/null 2>&1
+    terraform workspace select "$ws" >/dev/null
     
     case $cmd in
         plan)
