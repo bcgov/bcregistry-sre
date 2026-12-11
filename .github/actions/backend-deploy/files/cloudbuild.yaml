@@ -10,6 +10,9 @@ steps:
       # this file located in images/gcp-sre
       source /app/functions.sh
 
+      # Service directory inside the uploaded source ("." unless the caller sets build_context)
+      cd "/workspace/${_WORKING_DIR}"
+
       # Fetch project ID from 1Password
       project_id=$(op read -n "op://CD/${_DEPLOYMENT_ENV}/${_APP_NAME}/DEPLOY_PROJECT_ID") || {
           echo "❌ Error: Failed to retrieve project ID." >&2
@@ -109,6 +112,13 @@ steps:
         # Handle image building and tagging based on environment
         case "${_DEPLOYMENT_ENV}" in
           dev|test|uat|sandbox|prod)
+            # Workspace builds: build from the source root so the Dockerfile can COPY shared code outside the service directory
+            if [[ "${_WORKING_DIR}" != "." ]]; then
+              cp Dockerfile /workspace/Dockerfile
+              if [[ -f Dockerfile.dockerignore ]]; then cp Dockerfile.dockerignore /workspace/Dockerfile.dockerignore; fi
+              pushd /workspace >/dev/null
+            fi
+
             # Main app image. Prefer build_or_promote_image when the sourced
             # functions.sh provides it (newer sre-cd-runner images: promote
             # from _DEPLOYMENT_ENV_FROM, archive the prod tag to prod-YYYY-MM-DD,
@@ -123,6 +133,9 @@ steps:
               build_and_push_image "${image_path}" "${image_package_path}" \
                 "${tag_sha}" "${_DEPLOYMENT_ENV}"
             fi
+
+            # Workspace build: return to the service directory for the deploy steps
+            if [[ "${_WORKING_DIR}" != "." ]]; then popd >/dev/null; fi
 
             # Get the SHA tag associated with the environment tag
             tag_sha=$(tag_sha "${_DEPLOYMENT_ENV}" "${image_path}" "${image_package_path}" "${_DEPLOY_FULL_DEPLOYMENT_ENVS}")
@@ -249,8 +262,8 @@ steps:
             --to-revisions="${previous_revision}=100"
         fi
 
-        # Navigate to home directory
-        cd /workspace
+        # Navigate back to the service directory
+        cd "/workspace/${_WORKING_DIR}"
 
         echo "🔄 Trigger database migration and update traffic"
 
@@ -319,6 +332,7 @@ substitutions:
   _DEPLOYMENT_PIPELINE: ${_DEPLOYMENT_PIPELINE}
   _BUILD_PROJECT: "c4hnrd-tools"
   _REDEPLOY: "false"
+  _WORKING_DIR: "."
   _REGION: "northamerica-northeast1"
 
 # Logs storage
