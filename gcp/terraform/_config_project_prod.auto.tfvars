@@ -431,6 +431,11 @@ prod_projects = {
         description = "Service Account for running job services"
         resource_roles = [
           {
+            resource      = "projects/c4hnrd-prod/serviceAccounts/sa-job@c4hnrd-prod.iam.gserviceaccount.com"
+            roles         = ["roles/iam.serviceAccountTokenCreator"]
+            resource_type = "sa_iam_member"
+          },
+          {
             resource      = "sre-buckets"
             roles         = ["roles/storage.objectUser"]
             resource_type = "storage_bucket"
@@ -480,6 +485,11 @@ prod_projects = {
         roles       = ["projects/c4hnrd-prod/roles/roleapi", "roles/cloudsql.instanceUser", "roles/run.serviceAgent"]
         description = "Service Account for running api services"
         resource_roles = [
+          {
+            resource      = "projects/c4hnrd-prod/serviceAccounts/sa-api@c4hnrd-prod.iam.gserviceaccount.com"
+            roles         = ["roles/iam.serviceAccountTokenCreator"]
+            resource_type = "sa_iam_member"
+          },
           {
             resource      = "projects/c4hnrd-prod/topics/notify-delivery-smtp-prod"
             roles         = ["roles/pubsub.publisher"]
