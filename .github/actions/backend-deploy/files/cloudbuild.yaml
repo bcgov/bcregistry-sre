@@ -115,7 +115,11 @@ steps:
             # Workspace builds: build from the source root so the Dockerfile can COPY shared code outside the service directory
             if [[ "${_WORKING_DIR}" != "." ]]; then
               cp Dockerfile /workspace/Dockerfile
-              if [[ -f Dockerfile.dockerignore ]]; then cp Dockerfile.dockerignore /workspace/Dockerfile.dockerignore; fi
+              if [[ -f Dockerfile.dockerignore ]]; then
+                cp Dockerfile.dockerignore /workspace/Dockerfile.dockerignore
+              else
+                rm -f /workspace/Dockerfile.dockerignore
+              fi
               pushd /workspace >/dev/null
             fi
 
