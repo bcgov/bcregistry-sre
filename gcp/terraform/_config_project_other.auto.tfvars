@@ -800,7 +800,7 @@ other_projects = {
         resource_type = "sa_iam_member"
         roles         = ["roles/iam.workloadIdentityUser"]
         members = [
-          "principal://iam.googleapis.com/projects/331250273634/locations/global/workloadIdentityPools/github-actions-pool/subject/repo:bcgov/STRR:environment:dev"
+          "principal://iam.googleapis.com/projects/331250273634/locations/global/workloadIdentityPools/github-actions-pool/subject/repo:bcgov/STRR:environment:terraform-dev"
         ]
       },
       {
