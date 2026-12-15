@@ -18,6 +18,10 @@ on:
       redeploy:
         type: string
         default: "false"
+      build_context:
+        description: "Cloud Build source and Docker context, relative to the repository root (default: working_directory)"
+        type: string
+        default: ""
     secrets:
       WORKLOAD_IDENTIFY_POOLS_PROVIDER:
         required: true
@@ -113,6 +117,8 @@ jobs:
       # Trigger Cloud Deploy
       - name: Deployment
         working-directory: ${{ inputs.working_directory }}
+        env:
+          BUILD_CONTEXT: ${{ inputs.build_context }}
         run: |-
           SHORT_SHA=$(git rev-parse --short HEAD)
 
@@ -129,8 +135,18 @@ jobs:
           pwd
           ls -la
 
+          # Workspace builds: upload build_context as the source and let cloudbuild.yaml cd into the service
+          CONFIG="devops/gcp/cloudbuild.yaml"
+          SERVICE_DIR="."
+          if [ -n "$BUILD_CONTEXT" ]; then
+            SERVICE_DIR=$(realpath --relative-to="$GITHUB_WORKSPACE/$BUILD_CONTEXT" .)
+            cd "$GITHUB_WORKSPACE/$BUILD_CONTEXT"
+            CONFIG="$SERVICE_DIR/devops/gcp/cloudbuild.yaml"
+          fi
+          echo "Build source: $(pwd), service directory: $SERVICE_DIR"
+
           gcloud builds submit \
             --region=northamerica-northeast1 \
-            --substitutions _SHORT_SHA=$SHORT_SHA,_CD_RUNNER_VERSION="${{ inputs.cd_runner_version }}",_APP_NAME="${{ inputs.app_name }}",_DEPLOYMENT_ENVS="${{ needs.setup.outputs.TARGETS }}",_DEPLOYMENT_ENV="${{ needs.setup.outputs.TARGET }}",_DEPLOYMENT_ENV_FROM="$TARGET_FROM",_DEPLOYMENT_PIPELINE="${{ needs.setup.outputs.PIPELINE }}",_REDEPLOY="${{ inputs.redeploy}}" \
-            --config devops/gcp/cloudbuild.yaml \
+            --substitutions _SHORT_SHA=$SHORT_SHA,_CD_RUNNER_VERSION="${{ inputs.cd_runner_version }}",_APP_NAME="${{ inputs.app_name }}",_DEPLOYMENT_ENVS="${{ needs.setup.outputs.TARGETS }}",_DEPLOYMENT_ENV="${{ needs.setup.outputs.TARGET }}",_DEPLOYMENT_ENV_FROM="$TARGET_FROM",_DEPLOYMENT_PIPELINE="${{ needs.setup.outputs.PIPELINE }}",_REDEPLOY="${{ inputs.redeploy}}",_WORKING_DIR="$SERVICE_DIR" \
+            --config "$CONFIG" \
             --default-buckets-behavior=REGIONAL_USER_OWNED_BUCKET

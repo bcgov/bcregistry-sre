@@ -23,6 +23,14 @@ on:
         required: false
         default: "80"
         type: string
+      docker_context:
+        description: "Docker build context, relative to the repository root (default: working_directory)"
+        type: string
+        default: ""
+      dockerfile:
+        description: "Dockerfile path, relative to the repository root (default: <working_directory>/Dockerfile)"
+        type: string
+        default: ""
 
 env:
   WORKING_DIR: ${{ inputs.working_directory }}
@@ -32,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tool: ${{ steps.detect.outputs.tool }}
+      uv_sync_args: ${{ steps.detect.outputs.uv_sync_args }}
     defaults:
       run:
         shell: bash
@@ -44,10 +53,26 @@ jobs:
       - name: Detect dependency management tool
         id: detect
         run: |
+          # uv workspace: the lock lives at the repository root, not in the member directory
+          repo_root="$(git rev-parse --show-toplevel)"
+          uv_workspace=false
+          if [ "$repo_root" != "$(pwd -P)" ] && [ -f "$repo_root/uv.lock" ] \
+            && grep -q "tool.uv.workspace" "$repo_root/pyproject.toml" 2>/dev/null; then
+            uv_workspace=true
+            # fail on a stale root lock instead of silently relocking
+            echo "uv_sync_args=--locked" >> "$GITHUB_OUTPUT"
+          fi
+
           if [ -f "uv.lock" ] || ([ -f "pyproject.toml" ] && grep -q "tool.uv" pyproject.toml 2>/dev/null); then
             echo "tool=uv" >> "$GITHUB_OUTPUT"
             echo "Using uv for dependency management"
-          elif [ -f "poetry.lock" ] || ([ -f "pyproject.toml" ] && grep -q "tool.poetry" pyproject.toml 2>/dev/null); then
+          elif [ -f "poetry.lock" ]; then
+            echo "tool=poetry" >> "$GITHUB_OUTPUT"
+            echo "Using Poetry for dependency management"
+          elif [ "$uv_workspace" = "true" ] && [ -f "pyproject.toml" ]; then
+            echo "tool=uv" >> "$GITHUB_OUTPUT"
+            echo "Using uv for dependency management (workspace member)"
+          elif [ -f "pyproject.toml" ] && grep -q "tool.poetry" pyproject.toml 2>/dev/null; then
             echo "tool=poetry" >> "$GITHUB_OUTPUT"
             echo "Using Poetry for dependency management"
           elif [ -f "requirements.txt" ] || [ -f "requirements-dev.txt" ]; then
@@ -69,6 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TOOL: ${{ needs.setup.outputs.tool }}
+      UV_SYNC_ARGS: ${{ needs.setup.outputs.uv_sync_args }}
     defaults:
       run:
         shell: bash
@@ -85,6 +111,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: |
             ${{ env.WORKING_DIR }}/pyproject.toml
+            **/uv.lock
 
       - name: Install Poetry
         if: env.TOOL == 'poetry'
@@ -110,7 +137,7 @@ jobs:
         run: |
           case "$TOOL" in
             "uv")
-              uv sync
+              uv sync $UV_SYNC_ARGS
 
               # Function to check if a library is installed
               check_library_installed() {
@@ -374,6 +401,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TOOL: ${{ needs.setup.outputs.tool }}
+      UV_SYNC_ARGS: ${{ needs.setup.outputs.uv_sync_args }}
       DATABASE_TEST_USERNAME: "postgres"
       DATABASE_TEST_PASSWORD: "postgres"
       DATABASE_TEST_NAME: "unittesting"
@@ -436,6 +464,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: |
             ${{ env.WORKING_DIR }}/pyproject.toml
+            **/uv.lock
 
       - name: Set up Python (with cache)
         if: env.TOOL != 'uv'
@@ -457,7 +486,7 @@ jobs:
           echo "Installing dependencies using $TOOL..."
           case "$TOOL" in
             "uv")
-              uv sync
+              uv sync $UV_SYNC_ARGS
               ;;
             "poetry")
               poetry install 
@@ -537,6 +566,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TOOL: ${{ needs.setup.outputs.tool }}
+      DOCKER_CONTEXT: ${{ inputs.docker_context }}
+      DOCKERFILE: ${{ inputs.dockerfile }}
     defaults:
       run:
         shell: bash
@@ -552,18 +583,26 @@ jobs:
           echo "## 🐳 Build Verification" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
+          # Defaults are relative to the working directory; inputs are relative to the repository root
+          Dockerfile="Dockerfile"
+          context="."
+          [ -n "$DOCKERFILE" ] && Dockerfile="$GITHUB_WORKSPACE/$DOCKERFILE"
+          [ -n "$DOCKER_CONTEXT" ] && context="$GITHUB_WORKSPACE/$DOCKER_CONTEXT"
+          echo "dockerfile=$Dockerfile" >> "$GITHUB_OUTPUT"
+          echo "context=$context" >> "$GITHUB_OUTPUT"
+
           # Check for Dockerfile
-          if [ -f Dockerfile ]; then
+          if [ -f "$Dockerfile" ]; then
             echo "dockerfile_exists=true" >> "$GITHUB_OUTPUT"
             echo "**Docker Configuration:**" >> $GITHUB_STEP_SUMMARY
             echo "- **Dockerfile:** ✅ Found" >> $GITHUB_STEP_SUMMARY
 
             # Extract Python version from Dockerfile if present
-            if grep -q "FROM python:" Dockerfile; then
-              PYTHON_VERSION=$(grep "FROM python:" Dockerfile | head -1 | sed 's/.*python:\([^-]*\).*/\1/')
+            if grep -q "FROM python:" "$Dockerfile"; then
+              PYTHON_VERSION=$(grep "FROM python:" "$Dockerfile" | head -1 | sed 's/.*python:\([^-]*\).*/\1/')
               echo "- **Base Python Version:** $PYTHON_VERSION" >> $GITHUB_STEP_SUMMARY
               echo "python_version=$PYTHON_VERSION" >> "$GITHUB_OUTPUT"
-            elif grep -q "python" Dockerfile; then
+            elif grep -q "python" "$Dockerfile"; then
               echo "- **Python:** ✅ Detected in Dockerfile" >> $GITHUB_STEP_SUMMARY
             fi
           else
@@ -579,7 +618,8 @@ jobs:
 
           # Build with timing
           start_time=$(date +%s)
-          docker build --no-cache -t ${{ inputs.app_name }} .
+          docker build --no-cache -t ${{ inputs.app_name }} \
+            -f "${{ steps.build_info.outputs.dockerfile }}" "${{ steps.build_info.outputs.context }}"
           end_time=$(date +%s)
           build_duration=$((end_time - start_time))
 
