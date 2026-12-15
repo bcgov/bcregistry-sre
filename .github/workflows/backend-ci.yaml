@@ -566,7 +566,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TOOL: ${{ needs.setup.outputs.tool }}
-      DOCKER_CONTEXT: ${{ inputs.docker_context }}
+      BUILD_CONTEXT: ${{ inputs.docker_context }}
       DOCKERFILE: ${{ inputs.dockerfile }}
     defaults:
       run:
@@ -587,7 +587,7 @@ jobs:
           Dockerfile="Dockerfile"
           context="."
           [ -n "$DOCKERFILE" ] && Dockerfile="$GITHUB_WORKSPACE/$DOCKERFILE"
-          [ -n "$DOCKER_CONTEXT" ] && context="$GITHUB_WORKSPACE/$DOCKER_CONTEXT"
+          [ -n "$BUILD_CONTEXT" ] && context="$GITHUB_WORKSPACE/$BUILD_CONTEXT"
           echo "dockerfile=$Dockerfile" >> "$GITHUB_OUTPUT"
           echo "context=$context" >> "$GITHUB_OUTPUT"
 
