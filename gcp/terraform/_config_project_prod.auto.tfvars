@@ -560,6 +560,7 @@ prod_projects = {
         members = [
           "anushka.halder@gov.bc.ca",
           "chiu.oddyseus@gov.bc.ca",
+          "darci.denis@gov.bc.ca",
           "dietrich.wolpert@gov.bc.ca",
           "doug.lovett@gov.bc.ca",
           "eve.deng@gov.bc.ca",
@@ -570,6 +571,7 @@ prod_projects = {
           "megan.a.wong@gov.bc.ca",
           "mark.ruffolo@gov.bc.ca",
           "meng.dong@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "rajandeep.kaur@gov.bc.ca",
           "steven.chen@gov.bc.ca",
@@ -663,7 +665,7 @@ prod_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "auth"
             database_role_assignment = {
-              readonly  = ["ketaki.deodhar@gov.bc.ca", "dietrich.wolpert@gov.bc.ca", "jia.xu@gov.bc.ca", "sumesh.kariyil@gov.bc.ca", "megan.a.wong@gov.bc.ca", "mark.ruffolo@gov.bc.ca", "thayne.werdal@gov.bc.ca", "anushka.halder@gov.bc.ca", "rajandeep.kaur@gov.bc.ca", "paul.adeyinka@gov.bc.ca", "eve.deng@gov.bc.ca", "kial.jinnah@gov.bc.ca"]
+              readonly  = ["ketaki.deodhar@gov.bc.ca", "dietrich.wolpert@gov.bc.ca", "jia.xu@gov.bc.ca", "sumesh.kariyil@gov.bc.ca", "megan.a.wong@gov.bc.ca", "mark.ruffolo@gov.bc.ca", "thayne.werdal@gov.bc.ca", "anushka.halder@gov.bc.ca", "rajandeep.kaur@gov.bc.ca", "paul.adeyinka@gov.bc.ca", "eve.deng@gov.bc.ca", "kial.jinnah@gov.bc.ca", "darci.denis@gov.bc.ca", "jay.sharp@gov.bc.ca"]
               readwrite = ["sa-api", "omid.x.zamani@gov.bc.ca", "steven.chen@gov.bc.ca", "meng.dong@gov.bc.ca"]
               admin     = ["sa-db-migrate"]
             }
@@ -678,7 +680,7 @@ prod_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "pay"
             database_role_assignment = {
-              readonly  = ["ketaki.deodhar@gov.bc.ca", "dietrich.wolpert@gov.bc.ca", "jia.xu@gov.bc.ca", "sumesh.kariyil@gov.bc.ca", "megan.a.wong@gov.bc.ca", "mark.ruffolo@gov.bc.ca", "thayne.werdal@gov.bc.ca", "anushka.halder@gov.bc.ca", "rajandeep.kaur@gov.bc.ca", "paul.adeyinka@gov.bc.ca"]
+              readonly  = ["ketaki.deodhar@gov.bc.ca", "dietrich.wolpert@gov.bc.ca", "jia.xu@gov.bc.ca", "sumesh.kariyil@gov.bc.ca", "megan.a.wong@gov.bc.ca", "mark.ruffolo@gov.bc.ca", "thayne.werdal@gov.bc.ca", "anushka.halder@gov.bc.ca", "rajandeep.kaur@gov.bc.ca", "paul.adeyinka@gov.bc.ca", "darci.denis@gov.bc.ca", "jay.sharp@gov.bc.ca"]
               readwrite = ["sa-api", "sa-job", "steven.chen@gov.bc.ca", "meng.dong@gov.bc.ca", "omid.x.zamani@gov.bc.ca"]
               admin     = ["sa-db-migrate"]
             }
@@ -936,6 +938,7 @@ prod_projects = {
       {
         role = "projects/a083gt-prod/roles/roledeveloper"
         members = [
+          "darci.denis@gov.bc.ca",
           "david.li@gov.bc.ca",
           "dietrich.wolpert@gov.bc.ca",
           "dima.kostenyuk@gov.bc.ca",
@@ -950,6 +953,7 @@ prod_projects = {
           "megan.a.wong@gov.bc.ca",
           "meng.dong@gov.bc.ca",
           "melissa.stanton@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "mihai.dinu@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "karim.jazzar@gov.bc.ca",
@@ -1104,6 +1108,8 @@ prod_projects = {
               readonly = ["sa-lear-db-standby",
                 "sa-solr-importer",
                 "sa-notebook",
+                "darci.denis@gov.bc.ca",
+                "jay.sharp@gov.bc.ca",
                 "vikas.singh@gov.bc.ca",
                 "dima.kostenyuk@gov.bc.ca",
                 "karim.jazzar@gov.bc.ca",

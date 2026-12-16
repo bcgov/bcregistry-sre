@@ -300,6 +300,7 @@ test_projects = {
           "anish.batra@gov.bc.ca",
           "brandon.1.sharratt@gov.bc.ca",
           "chiu.oddyseus@gov.bc.ca",
+          "darci.denis@gov.bc.ca",
           "dietrich.wolpert@gov.bc.ca",
           "dima.kostenyuk@gov.bc.ca",
           "doug.lovett@gov.bc.ca",
@@ -312,6 +313,7 @@ test_projects = {
           "mark.ruffolo@gov.bc.ca",
           "megan.a.wong@gov.bc.ca",
           "meng.dong@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "patty.stemkens@gov.bc.ca",
           "rajandeep.kaur@gov.bc.ca",
@@ -445,7 +447,7 @@ test_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "auth"
             database_role_assignment = {
-              readonly  = ["noor.nayeem@gov.bc.ca", "patty.stemkens@gov.bc.ca", "divya.chandupatla@gov.bc.ca", "yogesh.manni@gov.bc.ca", "dima.kostenyuk@gov.bc.ca"]
+              readonly  = ["noor.nayeem@gov.bc.ca", "patty.stemkens@gov.bc.ca", "divya.chandupatla@gov.bc.ca", "yogesh.manni@gov.bc.ca", "dima.kostenyuk@gov.bc.ca", "jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = ["sa-api", "sa-job", "anish.batra@gov.bc.ca"]
               admin     = ["sa-db-migrate"]
             }
@@ -460,7 +462,7 @@ test_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "pay"
             database_role_assignment = {
-              readonly  = ["noor.nayeem@gov.bc.ca", "patty.stemkens@gov.bc.ca"]
+              readonly  = ["noor.nayeem@gov.bc.ca", "patty.stemkens@gov.bc.ca", "jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = ["sa-api", "sa-job", "anish.batra@gov.bc.ca"]
               admin     = ["sa-db-migrate"]
             }
@@ -727,6 +729,7 @@ test_projects = {
           "mark.ruffolo@gov.bc.ca",
           "megan.a.wong@gov.bc.ca",
           "meng.dong@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "mihai.dinu@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "paul.adeyinka@gov.bc.ca",
@@ -889,7 +892,7 @@ test_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "business-api"
             database_role_assignment = {
-              readonly = ["sa-solr-importer", "divya.chandupatla@gov.bc.ca", "vishnu.preddy@gov.bc.ca"]
+              readonly = ["sa-solr-importer", "divya.chandupatla@gov.bc.ca", "vishnu.preddy@gov.bc.ca", "jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = [
                 "sa-api",
                 "sa-job@c4hnrd-test.iam.gserviceaccount.com",

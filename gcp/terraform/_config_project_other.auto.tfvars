@@ -200,6 +200,7 @@ other_projects = {
         role = "projects/gtksf3-tools/roles/roledeveloper"
         members = [
           "chiu.oddyseus@gov.bc.ca",
+          "darci.denis@gov.bc.ca",
           "dietrich.wolpert@gov.bc.ca",
           "doug.lovett@gov.bc.ca",
           "eve.deng@gov.bc.ca",
@@ -207,6 +208,7 @@ other_projects = {
           "jimmy.palelil@gov.bc.ca",
           "megan.a.wong@gov.bc.ca",
           "meng.dong@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "rajandeep.kaur@gov.bc.ca",
           "steven.chen@gov.bc.ca",
@@ -267,7 +269,7 @@ other_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "auth"
             database_role_assignment = {
-              readonly  = []
+              readonly  = ["jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = ["sa-api"]
               admin     = ["sa-db-migrate"]
             }
@@ -282,7 +284,7 @@ other_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "postgres"
             database_role_assignment = {
-              readonly  = []
+              readonly  = ["jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = ["sa-api", "sa-job"]
               admin     = ["sa-db-migrate"]
             }
@@ -948,6 +950,7 @@ other_projects = {
         role = "projects/a083gt-integration/roles/roledeveloper"
         members = [
           "chiu.oddyseus@gov.bc.ca",
+          "darci.denis@gov.bc.ca",
           "david.mckinnon@gov.bc.ca",
           "dietrich.wolpert@gov.bc.ca",
           "dima.kostenyuk@gov.bc.ca",
@@ -959,6 +962,7 @@ other_projects = {
           "mark.ruffolo@gov.bc.ca",
           "megan.a.wong@gov.bc.ca",
           "meng.dong@gov.bc.ca",
+          "jay.sharp@gov.bc.ca",
           "omid.x.zamani@gov.bc.ca",
           "rajandeep.kaur@gov.bc.ca",
           "paul.adeyinka@gov.bc.ca",
@@ -1058,7 +1062,7 @@ other_projects = {
             roles   = ["readonly", "readwrite", "admin"]
             owner   = "business_app"
             database_role_assignment = {
-              readonly = ["sa-solr-importer", "leo.1.dube@gov.bc.ca"]
+              readonly = ["sa-solr-importer", "leo.1.dube@gov.bc.ca", "jay.sharp@gov.bc.ca", "darci.denis@gov.bc.ca"]
               readwrite = ["sa-job",
                 "sa-api",
                 "dima.kostenyuk@gov.bc.ca",
