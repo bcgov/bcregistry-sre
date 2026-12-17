@@ -42,7 +42,6 @@ prod_projects = {
         members = [
           "adam.bush@gov.bc.ca",
           "anushka.halder@gov.bc.ca",
-          "darci.denis@gov.bc.ca",
           "genevieve.primeau@gov.bc.ca",
           "harshiv.bagha@gov.bc.ca",
           "james.mcfarlane@gov.bc.ca",
@@ -69,6 +68,7 @@ prod_projects = {
           "david.draker@gov.bc.ca",
           "jay.sharp@gov.bc.ca",
           "michelle.hohertz@gov.bc.ca",
+          "darci.denis@gov.bc.ca",
           "jordan.merrick@gov.bc.ca",
           "tyson.graham@gov.bc.ca",
           "varek.boettcher@gov.bc.ca",
