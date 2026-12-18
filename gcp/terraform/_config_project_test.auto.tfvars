@@ -1553,6 +1553,13 @@ test_projects = {
       apigee-test-sa = {
         roles       = ["roles/apigee.apiAdminV2", "roles/apigee.developerAdmin", "roles/logging.admin", "roles/logging.serviceAgent", "roles/storage.admin"]
         description = "Service account for apigee gateway integration including logging"
+        resource_roles = [
+          {
+            resource      = "projects/a083gt-dev/locations/northamerica-northeast1/services/namex-api-dev"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
+          }
+        ]
       }
     }
   }
