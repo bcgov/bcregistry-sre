@@ -1,8 +1,8 @@
-functions-framework==3.10.2
+functions-framework==3.10.3
 
 # Core Google auth + APIs
-google-api-python-client==2.203.0
-google-cloud-secret-manager==2.33.0
+google-api-python-client==2.204.1
+google-cloud-secret-manager==2.34.0
 google-cloud-privilegedaccessmanager==0.4.2
 google-cloud-resource-manager==1.19.0
 google-cloud-scheduler==2.21.0
