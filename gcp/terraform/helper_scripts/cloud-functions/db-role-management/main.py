@@ -32,7 +32,10 @@ def grant_db_role(request):
         user = request_json['user']
         role = request_json['role']
         db = request_json['database']
-        
+
+        if not isinstance(user, str) or not user or '\x00' in user:
+            return {'error': 'User must be a non-empty PostgreSQL identifier'}, 400
+
         if not re.match(r'^[a-zA-Z0-9_]+$', role):
             return {'error': 'Role name contains invalid characters (only letters, numbers and underscores allowed)'}, 400
 
@@ -40,7 +43,8 @@ def grant_db_role(request):
         role_identifier = f'"{role}"' if any(c in role for c in ' -') or role != role.lower() else role
 
         # Create compact SQL content
-        sql_content = f"GRANT {role_identifier} TO \"{user}\";"
+        user_identifier = '"' + user.replace('"', '""') + '"'
+        sql_content = f"GRANT {role_identifier} TO {user_identifier};"
 
         # Create temporary SQL file
         with tempfile.NamedTemporaryFile(suffix='.sql', delete=False) as temp_file:

@@ -22,6 +22,10 @@ def execute_role_management(request):
         if any(param not in request_json for param in required):
             return {'error': f'Missing required parameters: {required}'}, 400
 
+        owner = request_json['owner']
+        if not isinstance(owner, str) or not owner or '\x00' in owner:
+            return {'error': 'Owner must be a non-empty PostgreSQL identifier'}, 400
+
         try:
             project, region, instance = request_json['instance_name'].split(':')
         except ValueError:
@@ -72,8 +76,8 @@ def execute_role_management(request):
         gcs_uri = request_json['gcs_uri']
         filename = gcs_uri.split('/')[-1]
         if filename == "admin.sql":
-            owner = request_json['owner']
-            grant_sql = f'GRANT "{owner}" TO admin;'
+            owner_identifier = '"' + owner.replace('"', '""') + '"'
+            grant_sql = f'GRANT {owner_identifier} TO admin;'
 
             # Write SQL to temp file
             temp_fd, temp_path = tempfile.mkstemp(suffix=".sql")
