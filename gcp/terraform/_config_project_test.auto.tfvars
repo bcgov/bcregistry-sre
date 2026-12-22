@@ -975,6 +975,11 @@ test_projects = {
             resource_type = "cloud_run"
           },
           {
+            resource      = "projects/a083gt-test/locations/northamerica-northeast1/services/namex-solr-api-test"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
+          },
+          {
             resource      = "projects/a083gt-test/topics/namex-emailer-test"
             roles         = ["roles/pubsub.publisher"]
             resource_type = "pubsub_topic"
@@ -1035,6 +1040,13 @@ test_projects = {
       sa-solr-importer = {
         roles       = ["projects/a083gt-test/roles/rolesolrimporter"]
         description = "Service Account for solr importer services"
+        resource_roles = [
+          {
+            resource      = "projects/a083gt-test/locations/northamerica-northeast1/services/namex-solr-api-test"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
+          }
+        ]
       },
       sa-solr-vm = {
         roles       = ["roles/logging.logWriter", "roles/monitoring.metricWriter"]
