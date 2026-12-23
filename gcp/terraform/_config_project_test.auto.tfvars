@@ -46,13 +46,13 @@ test_projects = {
       },
     ]
     service_accounts = {
-      pay-events-webhook-delivery = {
+      sa-pay-events-webhook-delivery = {
         description = "Signs OIDC tokens for partner payment-event webhook push subscriptions"
       }
     }
     resource_iam_bindings = [
       {
-        resource      = "projects/et79zi-test/serviceAccounts/pay-events-webhook-delivery@et79zi-test.iam.gserviceaccount.com"
+        resource      = "projects/et79zi-test/serviceAccounts/sa-pay-events-webhook-delivery@et79zi-test.iam.gserviceaccount.com"
         roles         = ["roles/iam.serviceAccountTokenCreator"]
         resource_type = "sa_iam_member"
         members       = ["serviceAccount:service-375408865016@gcp-sa-pubsub.iam.gserviceaccount.com"]
