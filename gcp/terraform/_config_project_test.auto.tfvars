@@ -45,6 +45,19 @@ test_projects = {
         ]
       },
     ]
+    service_accounts = {
+      sa-pay-events-webhook-delivery = {
+        description = "Signs OIDC tokens for partner payment-event webhook push subscriptions"
+      }
+    }
+    resource_iam_bindings = [
+      {
+        resource      = "projects/et79zi-test/serviceAccounts/sa-pay-events-webhook-delivery@et79zi-test.iam.gserviceaccount.com"
+        roles         = ["roles/iam.serviceAccountTokenCreator"]
+        resource_type = "sa_iam_member"
+        members       = ["serviceAccount:service-375408865016@gcp-sa-pubsub.iam.gserviceaccount.com"]
+      },
+    ]
   },
   "common-test" = {
     project_id = "c4hnrd-test"
