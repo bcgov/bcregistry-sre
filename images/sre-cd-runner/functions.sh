@@ -268,6 +268,53 @@ merge_vaults() {
     echo "🛠️ Updated values written to $output_env (YAML format)" >&2
 }
 
+# Resolve KEY=op://vault/item/section/field lines by fetching each 1Password
+# item once. `op inject` makes three Connect API calls per reference, even when
+# most references point at the same few items.
+# Returns non-zero, leaving no output, when any line needs `op inject` instead
+# (other reference syntax, or no single matching field with a value).
+inject_from_items() {
+    local input="$1"
+    local output="$2"
+    local refs items ref rc=0
+
+    # Like op inject, expand APP_ENV inside references only.
+    refs=$(sed -E "s#(op://[^/]+/)(\\\$APP_ENV|\\\$\{APP_ENV\})/#\1${APP_ENV}/#g" "${input}")
+    items=$(mktemp)
+
+    while IFS= read -r ref; do
+        op item get "${ref#*/}" --vault "${ref%%/*}" --format json < /dev/null \
+            | jq -c --arg ref "${ref}" '{ref: $ref, fields}' >> "${items}" || { rc=1; break; }
+    done < <(grep -oE 'op://[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' <<< "${refs}" | sed 's|^op://||' | sort -u)
+
+    if (( rc == 0 )); then
+        # Collect every line before printing: jq carries on after a per-input
+        # error, which would silently drop that line from the output.
+        jq -nrR --slurpfile items "${items}" '
+            [inputs
+                | if test("op://|[{][{]") | not then .
+                  else
+                    (capture("^(?<pre>[^/]*=[\"\u0027]?)op://(?<item>[\\w.-]+/[\\w.-]+)/(?<section>[\\w.-]+)/(?<field>[\\w.-]+)(?<post>[\"\u0027]?[[:space:]]*)$")
+                        // error("unsupported syntax: \(split("=")[0])")) as $r
+                    | [$items[] | select(.ref == $r.item) | .fields[]?
+                        | select(.section.label == $r.section or .section.id == $r.section)
+                        | select(.label == $r.field or .id == $r.field)] as $found
+                    | if ($found | length) == 1 and ($found[0].type | IN("STRING", "CONCEALED", "URL", "EMAIL"))
+                            and (($found[0].value // "") != "")
+                      then "\($r.pre)\($found[0].value)\($r.post)"
+                      else error("no single value for op://\($r.item)/\($r.section)/\($r.field)") end
+                  end
+            ] | .[]' <<< "${refs}" > "${output}" || rc=1
+    fi
+
+    rm -f "${items}"
+    if (( rc != 0 )); then
+        rm -f "${output}"
+        echo "⚠️ Falling back to op inject (slower)." >&2
+    fi
+    return "${rc}"
+}
+
 # Generate secrets file
 generate_secrets_file() {
     local env="$1"
@@ -280,7 +327,9 @@ generate_secrets_file() {
 
     # Remove empty lines and comment lines (lines starting with #)
     awk 'NF && $1 !~ /^#/' "${file_path}" > ./devops/vaults.env.tmp
-    if ! op inject -f -i ./devops/vaults.env.tmp -o ./devops/vaults."${env}"; then
+    if inject_from_items ./devops/vaults.env.tmp ./devops/vaults."${env}"; then
+        echo "✅ Resolved secrets with one fetch per 1Password item."
+    elif ! op inject -f -i ./devops/vaults.env.tmp -o ./devops/vaults."${env}"; then
         echo "❌ Error: Failed to generate secrets via 1Password vault." >&2
         return 1
     fi
