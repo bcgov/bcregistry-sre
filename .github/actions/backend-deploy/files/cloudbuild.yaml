@@ -326,7 +326,7 @@ options:
   automapSubstitutions: true
   substitutionOption: "ALLOW_LOOSE"
 substitutions:
-  _CD_RUNNER_VERSION: "1.2.3"
+  _CD_RUNNER_VERSION: "1.2.4"
   _APP_NAME: ${_APP_NAME}
   _SHORT_SHA: ${_SHORT_SHA}
   _DEPLOY_FULL_DEPLOYMENT_ENVS: "dev test uat sandbox prod"
