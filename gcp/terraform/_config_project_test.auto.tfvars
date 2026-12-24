@@ -1583,6 +1583,11 @@ test_projects = {
             resource      = "projects/a083gt-dev/locations/northamerica-northeast1/services/namex-api-dev"
             roles         = ["roles/run.invoker"]
             resource_type = "cloud_run"
+          },
+          {
+            resource      = "projects/a083gt-test/locations/northamerica-northeast1/services/namex-api-test"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
           }
         ]
       }
