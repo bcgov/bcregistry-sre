@@ -946,6 +946,19 @@ dev_projects = {
         resource_type = "sa_iam_member"
         roles         = ["roles/iam.serviceAccountTokenCreator"]
         members       = ["steven.chen@gov.bc.ca"]
+      },
+      {
+        resource      = "projects/a083gt-dev/locations/northamerica-northeast1/services/namex-api-dev"
+        resource_type = "cloud_run"
+        roles         = ["roles/run.invoker"]
+        members = [
+          # auth-api
+          "serviceAccount:sa-api@gtksf3-dev.iam.gserviceaccount.com",
+          # dashboard-api
+          "serviceAccount:dashboard-api-runtime@gtksf3-dev.iam.gserviceaccount.com",
+          # uptime check (OIDC)
+          "serviceAccount:service-475224072965@gcp-sa-monitoring-notification.iam.gserviceaccount.com",
+        ]
       }
     ]
     instances = [
