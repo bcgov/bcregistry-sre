@@ -1231,6 +1231,11 @@ prod_projects = {
             resource_type = "cloud_run"
           },
           {
+            resource      = "projects/a083gt-prod/locations/northamerica-northeast1/services/namex-solr-api-prod"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
+          },
+          {
             resource      = "projects/a083gt-prod/topics/namex-emailer-prod"
             roles         = ["roles/pubsub.publisher"]
             resource_type = "pubsub_topic"
@@ -1286,6 +1291,13 @@ prod_projects = {
       sa-solr-importer = {
         roles       = ["projects/a083gt-prod/roles/rolesolrimporter"]
         description = "Service Account for solr importer services"
+        resource_roles = [
+          {
+            resource      = "projects/a083gt-prod/locations/northamerica-northeast1/services/namex-solr-api-prod"
+            roles         = ["roles/run.invoker"]
+            resource_type = "cloud_run"
+          }
+        ]
       },
       business-ar-job-proc-paid-prod = {
         roles       = ["roles/run.invoker"]
