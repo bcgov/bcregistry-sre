@@ -12,6 +12,10 @@ prod_projects = {
         ]
       },
       {
+        role    = "projects/et79zi-prod/roles/SRE"
+        members = ["sumesh.kariyil@gov.bc.ca"]
+      },
+      {
         role = "roles/securitycenter.assetsViewer"
         members = [
           "chiu.oddyseus@gov.bc.ca",
