@@ -894,6 +894,17 @@ test_projects = {
           # WIF OpenShift Namespace: cbaab0-test
           "principal://iam.googleapis.com/projects/331250273634/locations/global/workloadIdentityPools/central-keycloak-pool/subject/67adac47-6e8c-41f8-85e5-516af6d08095"
         ]
+      },
+      {
+        resource      = "projects/a083gt-test/locations/northamerica-northeast1/services/namex-api-test"
+        resource_type = "cloud_run"
+        roles         = ["roles/run.invoker"]
+        members = [
+          # auth-api
+          "serviceAccount:sa-api@gtksf3-test.iam.gserviceaccount.com",
+          # uptime check (OIDC)
+          "serviceAccount:service-457237769279@gcp-sa-monitoring-notification.iam.gserviceaccount.com",
+        ]
       }
     ]
     instances = [
