@@ -1,4 +1,4 @@
-FROM nginx:1.31.10
+FROM nginx:1.31.11
 
 ARG VCS_REF="missing"
 ARG BUILD_DATE="missing"
