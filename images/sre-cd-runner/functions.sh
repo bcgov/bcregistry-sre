@@ -268,6 +268,50 @@ merge_vaults() {
     echo "🛠️ Updated values written to $output_env (YAML format)" >&2
 }
 
+# Faster replacement for `op inject`, which calls 1Password three times for every
+# secret. This fetches each 1Password item once, then fills in the values.
+# Returns 1 if anything is unclear, so the caller can use `op inject` instead.
+inject_from_items() {
+    local input="$1"
+    local output="$2"
+    local line item ref value
+    local -A secrets=()
+
+    # Step 1: put the environment name into the references.
+    local lines
+    lines=$(sed -e "/op:/s|/\$APP_ENV/|/${APP_ENV}/|" -e "/op:/s|/\${APP_ENV}/|/${APP_ENV}/|" "${input}")
+
+    # Step 2: fetch each item (op://vault/item) once and remember its fields.
+    for item in $(grep -oE 'op://[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' <<< "${lines}" | sort -u); do
+        while IFS= read -r -d '' ref && IFS= read -r -d '' value; do
+            # Two fields with the same name: leave it empty so step 3 gives up.
+            [[ -n "${secrets[${ref}]+set}" ]] && value=""
+            secrets["${ref}"]="${value}"
+        done < <(op item get "${item##*/}" --vault "$(cut -d/ -f3 <<< "${item}")" --format json < /dev/null \
+            | jq --raw-output0 --arg item "${item}" '
+                .fields[]
+                | select(.type == "STRING" or .type == "CONCEALED")
+                | "\($item)/\(.section.label)/\(.label)", (.value // "")')
+    done
+
+    # Step 3: replace each reference with its value.
+    local ref_line="^([^/]*=[\"']?)(op://[A-Za-z0-9_./-]+)([\"']?[[:space:]]*)$"
+    while IFS= read -r line; do
+        if [[ "${line}" =~ ${ref_line} ]]; then
+            value="${secrets[${BASH_REMATCH[2]}]:-}"
+            if [[ -z "${value}" ]]; then
+                echo "⚠️ No single value for ${BASH_REMATCH[2]}, using op inject (slower)." >&2
+                return 1
+            fi
+            line="${BASH_REMATCH[1]}${value}${BASH_REMATCH[3]}"
+        elif [[ "${line}" == *"op://"* || "${line}" == *"{{"* ]]; then
+            echo "⚠️ Unsupported syntax for ${line%%=*}, using op inject (slower)." >&2
+            return 1
+        fi
+        printf '%s\n' "${line}"
+    done <<< "${lines}" > "${output}"
+}
+
 # Generate secrets file
 generate_secrets_file() {
     local env="$1"
@@ -280,7 +324,9 @@ generate_secrets_file() {
 
     # Remove empty lines and comment lines (lines starting with #)
     awk 'NF && $1 !~ /^#/' "${file_path}" > ./devops/vaults.env.tmp
-    if ! op inject -f -i ./devops/vaults.env.tmp -o ./devops/vaults."${env}"; then
+    if inject_from_items ./devops/vaults.env.tmp ./devops/vaults."${env}"; then
+        echo "✅ Resolved secrets with one fetch per 1Password item."
+    elif ! op inject -f -i ./devops/vaults.env.tmp -o ./devops/vaults."${env}"; then
         echo "❌ Error: Failed to generate secrets via 1Password vault." >&2
         return 1
     fi
